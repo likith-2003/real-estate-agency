@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real-Estate Dashboard</title>
+  <meta name="description" content="Instant data-driven housing valuations calibrated to the Ames Housing Dataset with explainable AI drivers.">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js for Market Trends -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">A</div>
+      <div class="logo-text">
+        <span>REAL-ESTATE AGENCY</span>
+        <span class="logo-sub">Developed by Likith Gowda V,AI-Gernelist,iPEC solutions Pvt.Ltd</span>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button id="theme-toggle-btn" class="theme-toggle" aria-label="Toggle Theme">☀️</button>
+      <button id="download-report-btn" class="btn-report">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Export PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Sidebar Form Inputs -->
+  <div id="app-container">
+    <aside class="sidebar">
+      <div class="form-section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        Property Profile
+      </div>
+      
+      <!-- Neighborhood Selection -->
+      <div class="form-group">
+        <label for="neighborhood-select">Neighborhood</label>
+        <select id="neighborhood-select" class="form-control">
+          <!-- Populated by JS -->
+        </select>
+        <p id="neighborhood-desc" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;"></p>
+      </div>
+
+      <!-- Above Ground Living Space (GrLivArea) -->
+      <div class="form-group">
+        <label for="gr-liv-area">Above Ground Living Area (sq ft)</label>
+        <div class="range-slider-container">
+          <input type="range" id="gr-liv-area" min="800" max="3600" value="1600" step="50">
+          <span id="gr-liv-area-val" class="range-slider-value">1600</span>
+        </div>
+      </div>
+
+      <!-- Basement Space (TotalBsmtSF) -->
+      <div class="form-group">
+        <label for="total-bsmt-sf">Basement Square Footage (sq ft)</label>
+        <div class="range-slider-container">
+          <input type="range" id="total-bsmt-sf" min="400" max="2200" value="950" step="50">
+          <span id="total-bsmt-sf-val" class="range-slider-value">950</span>
+        </div>
+      </div>
+
+      <!-- Material Quality (OverallQual) -->
+      <div class="form-group">
+        <label>Overall Building Quality (1-10)</label>
+        <div class="qual-grid">
+          <button type="button" class="qual-btn" data-qual="1">1</button>
+          <button type="button" class="qual-btn" data-qual="2">2</button>
+          <button type="button" class="qual-btn" data-qual="3">3</button>
+          <button type="button" class="qual-btn" data-qual="4">4</button>
+          <button type="button" class="qual-btn" data-qual="5">5</button>
+          <button type="button" class="qual-btn active" data-qual="6">6</button>
+          <button type="button" class="qual-btn" data-qual="7">7</button>
+          <button type="button" class="qual-btn" data-qual="8">8</button>
+          <button type="button" class="qual-btn" data-qual="9">9</button>
+          <button type="button" class="qual-btn" data-qual="10">10</button>
+        </div>
+      </div>
+
+      <!-- Property Condition (OverallCond) -->
+      <div class="form-group">
+        <label for="overall-cond">Building Condition Rating (1-10)</label>
+        <div class="range-slider-container">
+          <input type="range" id="overall-cond" min="1" max="10" value="5" step="1">
+          <span id="overall-cond-val" class="range-slider-value">5</span>
+        </div>
+      </div>
+
+      <!-- Year Built / Remodelled -->
+      <div class="form-group">
+        <label for="year-built">Year Constructed</label>
+        <div class="range-slider-container">
+          <input type="range" id="year-built" min="1910" max="2026" value="2003" step="1">
+          <span id="year-built-val" class="range-slider-value">2003</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="year-remod">Year Remodeled</label>
+        <div class="range-slider-container">
+          <input type="range" id="year-remod" min="1950" max="2026" value="2003" step="1">
+          <span id="year-remod-val" class="range-slider-value">2003</span>
+        </div>
+      </div>
+
+      <!-- Bedrooms Layout -->
+      <div class="form-group">
+        <label>Bedrooms (Above Grade)</label>
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <input type="radio" id="bed-1" name="bedrooms" value="1">
+            <label for="bed-1">1</label>
+          </div>
+          <div class="toggle-item">
+            <input type="radio" id="bed-2" name="bedrooms" value="2">
+            <label for="bed-2">2</label>
+          </div>
+          <div class="toggle-item">
+            <input type="radio" id="bed-3" name="bedrooms" value="3" checked>
+            <label for="bed-3">3</label>
+          </div>
+          <div class="toggle-item">
+            <input type="radio" id="bed-4" name="bedrooms" value="4">
+            <label for="bed-4">4+</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bathrooms Configuration -->
+      <div class="form-group">
+        <label>Bathrooms Layout</label>
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <input type="radio" id="bath-1" name="bathrooms" value="1">
+            <label for="bath-1">1</label>
+          </div>
+          <div class="toggle-item">
+            <input type="radio" id="bath-1.5" name="bathrooms" value="1.5">
+            <label for="bath-1.5">1.5</label>
+          </div>
+          <div class="toggle-item">
+            <input type="radio" id="bath-2" name="bathrooms" value="2" checked>
+            <label for="bath-2">2</label>
+          </div>
+          <div class="toggle-item">
+            <input type="radio" id="bath-3" name="bathrooms" value="3">
+            <label for="bath-3">3+</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kitchen Upgrades -->
+      <div class="form-group">
+        <label for="kitchen-qual">Kitchen Finish Quality</label>
+        <select id="kitchen-qual" class="form-control">
+          <option value="Ex">Excellent (Chef Quality)</option>
+          <option value="Gd" selected>Good (Modern Upgrades)</option>
+          <option value="TA">Typical / Average</option>
+          <option value="Fa">Fair (Needs Upgrading)</option>
+        </select>
+      </div>
+
+      <!-- Garage Size -->
+      <div class="form-group">
+        <label>Garage Car Capacity</label>
+        <div class="toggle-group">
+          <div class="toggle-item">
+            <input type="radio" id="gar-0" name="garage-cars" value="0">
+            <label for="gar-0">0</label>
+          </div>
+          <div class="toggle-item">
+            <input type="radio" id="gar-1" name="garage-cars" value="1">
+            <label for="gar-1">1</label>
+          </div>
+          <div class="toggle-item">
+            <input type="radio" id="gar-2" name="garage-cars" value="2" checked>
+            <label for="gar-2">2</label>
+          </div>
+          <div class="toggle-item">
+            <input type="radio" id="gar-3" name="garage-cars" value="3">
+            <label for="gar-3">3+</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fireplaces Count -->
+      <div class="form-group">
+        <label for="fireplaces">Fireplaces Count</label>
+        <div class="range-slider-container">
+          <input type="range" id="fireplaces" min="0" max="3" value="1" step="1">
+          <span id="fireplaces-val" class="range-slider-value">1</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Output Dashboard -->
+    <main class="main-content">
+      
+      <!-- Primary Estimate Summary Header Widget -->
+      <div class="glass-card valuation-hero">
+        <div class="val-digits-container">
+          <span class="val-label">Calibrated Valuation Estimate</span>
+          <div id="val-price" class="val-price">$0</div>
+          <div id="val-range" class="val-range">$0 - $0</div>
+        </div>
+        
+        <div class="confidence-widget">
+          <div id="confidence-badge" class="badge-confidence badge-high">
+            <span class="pulse-indicator"></span> High Confidence
+          </div>
+          <div class="confidence-score-label">Variance Score</div>
+          <div id="confidence-score" class="confidence-score-value">94%</div>
+        </div>
+      </div>
+
+      <!-- Secondary Metrics Strip -->
+      <div class="glass-card" style="padding: 16px; margin-top: -8px;">
+        <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px;">Key Valuation Indicators</h4>
+        <div class="quick-stats-grid">
+          <div class="stat-item">
+            <span class="confidence-score-label">Price per Sq Ft</span>
+            <div id="price-per-sqft" class="stat-val">$0/sqft</div>
+          </div>
+          <div class="stat-item">
+            <span class="confidence-score-label">Rent Estimate</span>
+            <div id="rent-estimate" class="stat-val">$0/mo</div>
+          </div>
+          <div class="stat-item">
+            <span class="confidence-score-label">Cap Rate Estimate</span>
+            <div id="cap-rate" class="stat-val">0.0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Dashboard Layout Grid -->
+      <div class="dashboard-grid">
+        
+        <!-- Left Side: SHAP Values Waterfall -->
+        <div class="glass-card">
+          <div class="waterfall-header">
+            <h3 class="waterfall-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              Valuation Driver Analysis (SHAP)
+            </h3>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: -12px; margin-bottom: 20px;">
+            A breakdown showing the value added or subtracted by each property detail compared to the baseline Ames average.
+          </p>
+          
+          <div id="waterfall-chart" class="waterfall-container">
+            <!-- Populated dynamically by app.js -->
+          </div>
+
+          <div class="waterfall-legend">
+            <div class="legend-item">
+              <div class="legend-color" style="background-color: var(--base-driver)"></div>
+              <span>Base Intercept</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color" style="background-color: var(--positive-driver)"></div>
+              <span>Positive Adjustment</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color" style="background-color: var(--negative-driver)"></div>
+              <span>Depreciation/Limit</span>
+            </div>
+          </div>
+
+          <!-- Text driver explanation insights box -->
+          <div class="driver-insights">
+            <h4 style="margin-bottom: 4px;">Valuation Diagnostics</h4>
+            <div id="waterfall-insights">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: CMA Map & Comparables List -->
+        <div class="glass-card">
+          <h3 class="waterfall-title" style="margin-bottom: 12px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Comparable Sales & Area Map
+          </h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: -8px; margin-bottom: 16px;">
+            Interactive map of recent transactions in the neighborhood. Hover on pins to view details.
+          </p>
+
+          <div class="cma-map-container">
+            <canvas id="map-canvas"></canvas>
+            <div id="map-overlay" class="map-overlay-card"></div>
+          </div>
+
+          <div class="cma-table-container">
+            <table class="cma-table">
+              <thead>
+                <tr>
+                  <th>Address</th>
+                  <th>Sold Price</th>
+                  <th>Area</th>
+                  <th>Qual</th>
+                  <th>Year</th>
+                  <th>Dist</th>
+                  <th>Similarity</th>
+                </tr>
+              </thead>
+              <tbody id="cma-table-body">
+                <!-- Populated dynamically by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Row 2: Market Trends Charts (Full Width) -->
+        <div class="glass-card full-width">
+          <h3 class="waterfall-title" style="margin-bottom: 16px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            Historical Sales Trends & Market Heat
+          </h3>
+          
+          <div class="trends-flex-container">
+            <div class="chart-container">
+              <canvas id="trends-chart"></canvas>
+            </div>
+            
+            <!-- Gauge Widget -->
+            <div class="gauge-card">
+              <span class="confidence-score-label" style="margin-bottom: 10px;">Market Temperature Indicator</span>
+              <div class="gauge-svg-container">
+                <svg width="160" height="100" viewBox="0 0 160 100">
+                  <defs>
+                    <!-- Color gradient matching gauge transition -->
+                    <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="var(--negative-driver)" />
+                      <stop offset="50%" stop-color="var(--warning)" />
+                      <stop offset="100%" stop-color="var(--positive-driver)" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Background Arc -->
+                  <path class="gauge-bg-arc" d="M 20 85 A 60 60 0 0 1 140 85" />
+                  <!-- Filled progress arc -->
+                  <path id="gauge-fill-arc" class="gauge-fill-arc" d="M 20 85 A 60 60 0 0 1 140 85" />
+                  <!-- Center Point -->
+                  <circle cx="80" cy="85" r="5" fill="var(--text-primary)" />
+                  <!-- Needle Line -->
+                  <g id="gauge-needle" class="gauge-needle">
+                    <line x1="80" y1="85" x2="80" y2="35" stroke="var(--text-primary)" stroke-width="3" stroke-linecap="round" />
+                    <polygon points="76,45 84,45 80,30" fill="var(--text-primary)" />
+                  </g>
+                </svg>
+              </div>
+              <div class="gauge-score-value"><span id="gauge-val">0</span>/100</div>
+              <div id="gauge-desc" class="gauge-desc">Balanced Market</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Client & Agent Calculators (Full Width) -->
+        <div class="glass-card full-width" style="margin-bottom: 0;">
+          <h3 class="waterfall-title" style="margin-bottom: 16px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+              <line x1="9" y1="9" x2="15" y2="9"></line>
+              <line x1="9" y1="13" x2="15" y2="13"></line>
+              <line x1="9" y1="17" x2="15" y2="17"></line>
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+            </svg>
+            Transactional Calculators
+          </h3>
+          
+          <div class="calculator-grid">
+            <!-- Seller Proceeds Sheet -->
+            <div class="calc-block">
+              <div class="calc-title">
+                🏡 Seller Net Sheet Estimator
+              </div>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 16px;">
+                Calculate estimated net proceeds after transfer fees, commissions, and payoff balances.
+              </p>
+              
+              <div class="calc-input-row">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:6px;">
+                  <label for="net-commission">Brokerage Commission</label>
+                  <span id="net-commission-val" style="font-weight:700; color:var(--primary);">5%</span>
+                </div>
+                <input type="range" id="net-commission" min="1" max="8" value="5" step="0.5">
+              </div>
+
+              <div class="calc-input-row">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:6px;">
+                  <label for="net-closing">Estimated Closing Costs</label>
+                  <span id="net-closing-val" style="font-weight:700; color:var(--primary);">1.5%</span>
+                </div>
+                <input type="range" id="net-closing" min="0.5" max="4" value="1.5" step="0.1">
+              </div>
+
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label for="net-payoff">Remaining Mortgage Payoff</label>
+                <div class="calc-input-wrapper">
+                  <span class="calc-currency-symbol">$</span>
+                  <input type="number" id="net-payoff" class="form-control" placeholder="0" value="0" min="0">
+                </div>
+              </div>
+
+              <div class="calc-row">
+                <span>Brokerage Commission Cost</span>
+                <span id="net-commission-pct">-$0</span>
+              </div>
+              <div class="calc-row">
+                <span>Closing Fees & Taxes Cost</span>
+                <span id="net-closing-pct">-$0</span>
+              </div>
+              <div class="calc-row">
+                <span>Est. Net Cash to Seller</span>
+                <span id="net-proceeds" style="color: var(--success); font-size: 1.1rem;">$0</span>
+              </div>
+            </div>
+
+            <!-- Buyer Mortgage Sheet -->
+            <div class="calc-block">
+              <div class="calc-title">
+                💳 Buyer Affordability & Mortgage
+              </div>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 16px;">
+                Estimate monthly payment based on valuation, down payment percent, and current rates.
+              </p>
+              
+              <div class="calc-input-row">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:6px;">
+                  <label for="mortgage-downpayment">Down Payment</label>
+                  <span id="mortgage-downpayment-val" style="font-weight:700; color:var(--primary);">20%</span>
+                </div>
+                <input type="range" id="mortgage-downpayment" min="3" max="50" value="20" step="1">
+              </div>
+
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label for="mortgage-rate">Annual Interest Rate (%)</label>
+                <div class="calc-input-wrapper">
+                  <input type="number" id="mortgage-rate" class="form-control" placeholder="6.5" value="6.5" step="0.05" min="0">
+                </div>
+              </div>
+
+              <p style="font-size:0.75rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px;">
+                Includes estimated monthly escrow taxes & insurance calculated at 1.5% of value annually.
+              </p>
+
+              <div class="calc-row" style="padding-top: 16px; border-top: 1px dashed var(--card-border);">
+                <span>Total Monthly PITI Payment</span>
+                <span id="mortgage-payment" style="color: var(--primary); font-size: 1.1rem;">$0/mo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Script Declarations -->
+  <script src="mock-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
